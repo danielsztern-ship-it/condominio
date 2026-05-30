@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#185FA5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CondoGestão">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>CondoGestão</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --blue:#185FA5;--blue-light:#E6F1FB;--blue-dark:#0C447C;
+  --green:#0F6E56;--green-light:#E1F5EE;
+  --red:#A32D2D;--red-light:#FCEBEB;
+  --amber:#854F0B;--amber-light:#FAEEDA;
+  --purple:#534AB7;--purple-light:#EEEDFE;
+  --gray:#5F5E5A;--gray-light:#F1EFE8;
+  --bg:#f5f5f7;--surface:#fff;--border:rgba(0,0,0,0.1);
+  --text:#1a1a1a;--text2:#6e6e73;--text3:#aeaeb2;
+  --radius:12px;--radius-sm:8px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--surface:#2c2c2e;--border:rgba(255,255,255,0.12);
+    --text:#f5f5f7;--text2:#aeaeb2;--text3:#6e6e73;
+    --blue-light:#0c2d4a;--green-light:#052820;
+    --red-light:#3a1010;--amber-light:#2e1c04;--purple-light:#1e1b4a;
+    --gray-light:#2c2c2e;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);overscroll-behavior:none}
+.app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;position:relative}
+
+/* HEADER */
+.hdr{background:var(--surface);border-bottom:0.5px solid var(--border);padding:calc(var(--safe-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50}
+.hdr-back{background:none;border:none;color:var(--blue);font-size:22px;cursor:pointer;padding:4px;display:none}
+.hdr-title{font-size:17px;font-weight:600;flex:1;color:var(--text)}
+.hdr-actions{display:flex;gap:8px;align-items:center}
+.hdr-btn{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:4px;position:relative}
+.notif-dot{position:absolute;top:2px;right:2px;width:8px;height:8px;background:#E24B4A;border-radius:50%;border:2px solid var(--surface)}
+
+/* NAV */
+.nav{background:var(--surface);border-top:0.5px solid var(--border);padding:8px 0 calc(var(--safe-bot) + 4px);display:flex;position:sticky;bottom:0;z-index:50}
+.nb{flex:1;border:none;background:none;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text3);font-size:10px;font-family:inherit;position:relative}
+.nb.on{color:var(--blue)}
+.nb i{font-size:24px}
+.nb-badge{position:absolute;top:2px;left:50%;margin-left:6px;background:#E24B4A;color:#fff;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen{display:none;padding:16px}
+.screen.on{display:block}
+
+/* CARDS */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.metric{background:var(--surface);border-radius:var(--radius-sm);padding:14px;border:0.5px solid var(--border)}
+.metric-l{font-size:12px;color:var(--text2);margin-bottom:4px}
+.metric-v{font-size:26px;font-weight:700}
+
+/* ITEMS */
+.item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--border);cursor:pointer;transition:opacity .15s}
+.item:last-child{border-bottom:none}
+.item:active{opacity:.7}
+.iico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.ibody{flex:1;min-width:0}
+.ititle{font-size:15px;font-weight:600;margin-bottom:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.isub{font-size:13px;color:var(--text2);margin-bottom:2px}
+.idesc{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* BADGES */
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;flex-shrink:0}
+.b-open{background:var(--blue-light);color:var(--blue-dark)}
+.b-prog{background:var(--amber-light);color:var(--amber)}
+.b-done{background:var(--green-light);color:var(--green)}
+.b-red{background:var(--red-light);color:var(--red)}
+.b-purple{background:var(--purple-light);color:var(--purple)}
+
+/* PRIORITY */
+.pdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ph{background:#E24B4A}.pm{background:#EF9F27}.pl{background:#639922}
+
+/* FAB */
+.fab{position:fixed;bottom:calc(var(--safe-bot) + 70px);right:max(16px, calc(50% - 199px));width:54px;height:54px;border-radius:27px;background:var(--blue);border:none;color:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:40;box-shadow:0 4px 16px rgba(24,95,165,.4)}
+
+/* FORMS */
+.fgroup{margin-bottom:14px}
+.flabel{font-size:13px;color:var(--text2);margin-bottom:5px;display:block;font-weight:500}
+input,select,textarea{width:100%;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:15px;font-family:inherit;background:var(--surface);color:var(--text);appearance:none;-webkit-appearance:none}
+textarea{resize:vertical;min-height:80px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:13px;border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:opacity .15s}
+.btn:active{opacity:.8}
+.btn-p{background:var(--blue);color:#fff;margin-bottom:10px}
+.btn-s{background:none;color:var(--text2);border:1px solid var(--border)}
+
+/* MODAL */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:flex-end;justify-content:center}
+.moverlay.on{display:flex}
+.mbox{background:var(--surface);border-radius:20px 20px 0 0;padding:8px 16px 20px;width:100%;max-width:430px;max-height:92vh;overflow-y:auto}
+.mhandle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:8px auto 14px}
+.mtitle{font-size:17px;font-weight:700;margin-bottom:14px;color:var(--text)}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px}
+.tab{border:1px solid var(--border);background:none;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--text2);font-family:inherit;transition:all .15s}
+.tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* SEARCH */
+.srchwrap{position:relative;margin-bottom:12px}
+.srchwrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:18px;pointer-events:none}
+.srchwrap input{padding-left:36px}
+
+/* CHIPS */
+.chips{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;-ms-overflow-style:none;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--border);background:none;border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--text2);font-family:inherit;font-weight:500}
+.chip.on{background:var(--blue-light);color:var(--blue-dark);border-color:var(--blue)}
+
+/* PHOTO */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.photo-thumb{aspect-ratio:1;border-radius:var(--radius-sm);overflow:hidden;position:relative;background:var(--gray-light)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb .del-photo{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.add-photo{aspect-ratio:1;border-radius:var(--radius-sm);border:1.5px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);font-size:12px;gap:4px;background:none;width:100%}
+.add-photo i{font-size:24px}
+
+/* DETAIL */
+.drow{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:14px}
+.drow:last-of-type{border-bottom:none}
+.dk{color:var(--text2);flex-shrink:0;margin-right:12px}
+.dv{color:var(--text);font-weight:500;text-align:right;word-break:break-word}
+
+/* NOTIF PANEL */
+.notif-item{padding:12px;border-radius:var(--radius-sm);background:var(--bg);margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.notif-unread{border-left:3px solid var(--blue)}
+.notif-read{border-left:3px solid var(--border);opacity:.7}
+
+/* AVATAR */
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--blue-dark);flex-shrink:0}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px 16px;color:var(--text3)}
+.empty i{font-size:48px;display:block;margin-bottom:10px}
+
+/* INSTALL BANNER */
+.install-banner{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px}
+.install-banner button{background:rgba(255,255,255,.25);border:none;color:#fff;padding:6px 12px;border-radius:var(--radius-sm);font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.install-banner .ib-close{background:none;padding:4px;opacity:.7}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--safe-bot) + 80px);left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:11px 20px;border-radius:20px;font-size:14px;z-index:200;display:none;white-space:nowrap;font-weight:500}
+@media(prefers-color-scheme:dark){.toast{background:#f5f5f7;color:#1a1a1a}}
+
+/* ALERT BADGE on notif button */
+.notif-count{position:absolute;top:0;right:0;background:#E24B4A;color:#fff;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 3px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- INSTALL BANNER -->
+  <div class="install-banner" id="installBanner" style="display:none">
+    <i class="ti ti-download" style="font-size:20px;flex-shrink:0"></i>
+    <span style="flex:1">Instale o app na tela inicial para acesso offline</span>
+    <button id="installBtn">Instalar</button>
+    <button class="ib-close" onclick="document.getElementById('installBanner').style.display='none'"><i class="ti ti-x"></i></button>
+  </div>
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <button class="hdr-back" id="btnBack" onclick="goBack()"><i class="ti ti-arrow-left"></i></button>
+    <span class="hdr-title" id="hdrTitle">CondoGestão</span>
+    <div class="hdr-actions">
+      <button class="hdr-btn" onclick="goScreen('scNotif',4.5)" aria-label="Notificações" id="notifBtn">
+        <i class="ti ti-bell"></i>
+        <div class="notif-count" id="notifCount"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="screen on" id="scDash">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div>
+          <div style="font-size:20px;font-weight:700">Painel geral</div>
+          <div style="font-size:13px;color:var(--text2)" id="dashDate"></div>
+        </div>
+        <div style="font-size:24px;color:var(--blue)"><i class="ti ti-building"></i></div>
+      </div>
+      <div class="metrics" id="dashMetrics"></div>
+      <div class="card"><div class="card-title">Chamados recentes</div><div id="dashRec"></div></div>
+      <div class="card"><div class="card-title">Reservas próximas</div><div id="dashRes"></div></div>
+      <div class="card"><div class="card-title">Hóspedes ativos</div><div id="dashHosp"></div></div>
+    </div>
+
+    <!-- CHAMADOS -->
+    <div class="screen" id="scChamados">
+      <div class="srchwrap"><i class="ti ti-search"></i><input type="search" placeholder="Buscar chamado..." id="srchCh" oninput="renderCh()"></div>
+      <div class="chips" id="chipsCh">
+        <button class="chip on" onclick="setChip(this,'ch','todos')">Todos</button>
+        <button class="chip" onclick="setChip(this,'ch','aberto')">Abertos</button>
+        <button class="chip" onclick="setChip(this,'ch','em andamento')">Em andamento</button>
+        <button class="chip" onclick="setChip(this,'ch','concluído')">Concluídos</button>
+        <button class="chip" onclick="setChip(this,'ch','manutenção')">Manutenção</button>
+        <button class="chip" onclick="setChip(this,'ch','limpeza')">Limpeza</button>
+        <button class="chip" onclick="setChip(this,'ch','elétrica')">Elétrica</button>
+      </div>
+      <div id="listCh"></div>
+    </div>
+
+    <!-- RESERVAS -->
+    <div class="screen" id="scReservas">
+      <div class="chips" id="chipsRes">
+        <button class="chip on" onclick="setChip(this,'res','todos')">Todas</button>
+        <button class="chip" onclick="setChip(this,'res','confirmada')">Confirmadas</button>
+        <button class="chip" onclick="setChip(this,'res','pendente')">Pendentes</button>
+        <button class="chip" onclick="setChip(this,'res','cancelada')">Canceladas</button>
+      </div>
+      <div id="listRes"></div>
+    </div>
+
+    <!-- HÓSPEDES -->
+    <div class="screen" id="scHosp">
+      <div class="srchwrap"><i class="ti ti-search"></i><input type="search" placeholder="Buscar hóspede ou unidade..." id="srchHosp" oninput="renderHosp()"></div>
+      <div id="listHosp"></div>
+    </div>
+
+    <!-- OCORRÊNCIAS -->
+    <div class="screen" id="scOc">
+      <div class="chips" id="chipsOc">
+        <button class="chip on" onclick="setChip(this,'oc','todos')">Todas</button>
+        <button class="chip" onclick="setChip(this,'oc','reclamação')">Reclamações</button>
+        <button class="chip" onclick="setChip(this,'oc','elogio')">Elogios</button>
+        <button class="chip" onclick="setChip(this,'oc','sugestão')">Sugestões</button>
+        <button class="chip" onclick="setChip(this,'oc','segurança')">Segurança</button>
+      </div>
+      <div id="listOc"></div>
+    </div>
+
+    <!-- NOTIFICAÇÕES -->
+    <div class="screen" id="scNotif">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-size:15px;font-weight:600">Notificações</div>
+        <button onclick="markAllRead()" style="background:none;border:none;color:var(--blue);font-size:13px;cursor:pointer;font-family:inherit">Marcar todas lidas</button>
+      </div>
+      <div id="listNotif"></div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav">
+    <button class="nb on" onclick="goNav(0,this,'scDash','CondoGestão')" aria-label="Painel">
+      <i class="ti ti-layout-dashboard"></i><span>Painel</span>
+    </button>
+    <button class="nb" onclick="goNav(1,this,'scChamados','Chamados')" aria-label="Chamados" id="nbCh">
+      <i class="ti ti-tool"></i><span>Chamados</span>
+      <div class="nb-badge" id="chBadge" style="display:none">0</div>
+    </button>
+    <button class="nb" onclick="goNav(2,this,'scReservas','Reservas')" aria-label="Reservas"><i class="ti ti-calendar-event"></i><span>Reservas</span></button>
+    <button class="nb" onclick="goNav(3,this,'scHosp','Hóspedes')" aria-label="Hóspedes"><i class="ti ti-door-enter"></i><span>Hóspedes</span></button>
+    <button class="nb" onclick="goNav(4,this,'scOc','Ocorrências')" aria-label="Ocorrências"><i class="ti ti-message-report"></i><span>Ocorrências</span></button>
+  </nav>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openModal()" aria-label="Novo registro"><i class="ti ti-plus"></i></button>
+
+<!-- MODAL NOVO -->
+<div class="moverlay" id="mNew" onclick="closeMNew(event)">
+  <div class="mbox">
+    <div class="mhandle"></div>
+    <div class="mtitle">Novo registro</div>
+    <div class="tabs" id="mTabs">
+      <button class="tab on" onclick="setTab(this,'chamado')">Chamado</button>
+      <button class="tab" onclick="setTab(this,'reserva')">Reserva</button>
+      <button class="tab" onclick="setTab(this,'hospede')">Hóspede</button>
+      <button class="tab" onclick="setTab(this,'ocorrencia')">Ocorrência</button>
+    </div>
+    <div id="mForm"></div>
+  </div>
+</div>
+
+<!-- MODAL DETAIL -->
+<div class="moverlay" id="mDetail" onclick="closeMDetail(event)">
+  <div class="mbox" id="mDetailBox"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ── STATE ──────────────────────────────────────────────
+let db={chamados:[],reservas:[],hospedes:[],ocorrencias:[],notificacoes:[]};
+let filters={ch:'todos',res:'todos',oc:'todos'};
+let curTab='chamado';
+let pendingPhotos=[];
+let deferredInstall=null;
+let curScreen='scDash';
+
+// ── STORAGE ────────────────────────────────────────────
+function save(){localStorage.setItem('condoDB',JSON.stringify(db));}
+function load(){
+  try{const s=localStorage.getItem('condoDB');if(s)db=JSON.parse(s);}catch(e){}
+  seed();
+  renderAll();
+}
+
+// ── SEED DATA ─────────────────────────────────────────
+function seed(){
+  if(db.chamados&&db.chamados.length)return;
+  const n=Date.now();
+  db.chamados=[
+    {id:1,tipo:'manutenção',unidade:'Apt 102',titulo:'Vazamento na pia',desc:'Água escorrendo sob a pia da cozinha há 2 dias.',prioridade:'alta',status:'aberto',data:fmtDate(new Date(n-172800000)),ts:n-172800000,fotos:[]},
+    {id:2,tipo:'limpeza',unidade:'Loja 15',titulo:'Limpeza corredor urgente',desc:'Corredor sujo após evento ontem à noite.',prioridade:'média',status:'em andamento',data:fmtDate(new Date(n-86400000)),ts:n-86400000,fotos:[]},
+    {id:3,tipo:'elétrica',unidade:'Área comum',titulo:'Lâmpada queimada 2º andar',desc:'Corredor do 2º andar sem iluminação.',prioridade:'baixa',status:'aberto',data:fmtDate(new Date(n-3600000)),ts:n-3600000,fotos:[]},
+    {id:4,tipo:'manutenção',unidade:'Apt 304',titulo:'Elevador com ruído',desc:'Barulho ao subir entre o 3º e 4º andar.',prioridade:'alta',status:'concluído',data:fmtDate(new Date(n-259200000)),ts:n-259200000,fotos:[]},
+  ];
+  db.reservas=[
+    {id:1,espaco:'Salão de festas',unidade:'Apt 201',morador:'Ana Paula Silva',data:'2026-06-07',horI:'18:00',horF:'23:00',status:'confirmada',obs:'Aniversário 50 anos',ts:n-86400000},
+    {id:2,espaco:'Churrasqueira',unidade:'Apt 512',morador:'Carlos Eduardo Mello',data:'2026-06-08',horI:'12:00',horF:'17:00',status:'pendente',obs:'',ts:n-3600000},
+    {id:3,espaco:'Salão de festas',unidade:'Loja 22',morador:'Fernanda Rocha',data:'2026-06-14',horI:'14:00',horF:'19:00',status:'confirmada',obs:'Confraternização empresa',ts:n-7200000},
+  ];
+  db.hospedes=[
+    {id:1,unidade:'Apt 405',morador:'Ricardo Alves',hospede:'João Carlos Mendes',cpf:'123.456.789-00',entrada:'2026-05-30',saida:'2026-06-03',veiculo:'HBB-1234',ts:n-3600000},
+    {id:2,unidade:'Apt 107',morador:'Mariana Costa',hospede:'Lúcia Pinto',cpf:'987.654.321-00',entrada:'2026-06-01',saida:'2026-06-05',veiculo:'',ts:n-7200000},
+  ];
+  db.ocorrencias=[
+    {id:1,tipo:'reclamação',unidade:'Apt 310',desc:'Barulho excessivo no apartamento 308 após meia-noite todos os dias.',status:'aberto',data:fmtDate(new Date(n-86400000)),ts:n-86400000},
+    {id:2,tipo:'elogio',unidade:'Apt 215',desc:'Porteiro Jorge muito atencioso. Parabéns à equipe!',status:'registrado',data:fmtDate(new Date(n-18000000)),ts:n-18000000},
+    {id:3,tipo:'sugestão',unidade:'Loja 08',desc:'Instalar câmera na entrada das lojas do subsolo.',status:'em análise',data:fmtDate(new Date(n-172800000)),ts:n-172800000},
+  ];
+  db.notificacoes=[
+    {id:1,titulo:'Chamado aberto',corpo:'Apt 102 registrou: Vazamento na pia',ts:n-172800000,lida:false,tipo:'chamado'},
+    {id:2,titulo:'Reserva confirmada',corpo:'Salão de festas — Ana Paula Silva — 07/06',ts:n-86400000,lida:false,tipo:'reserva'},
+    {id:3,titulo:'Nova ocorrência',corpo:'Apt 310 registrou reclamação de barulho',ts:n-86400000,lida:true,tipo:'ocorrencia'},
+  ];
+  save();
+}
+
+// ── HELPERS ───────────────────────────────────────────
+function fmtDate(d){return d.toLocaleDateString('pt-BR');}
+function fmtDateInput(s){if(!s)return '';return new Date(s+'T12:00:00').toLocaleDateString('pt-BR');}
+function nextId(arr){return arr&&arr.length?Math.max(...arr.map(x=>x.id))+1:1;}
+function nowStr(){return fmtDate(new Date());}
+function unitOptions(){
+  return [...Array(154)].map((_,i)=>`<option>Apt ${i+1}</option>`).join('')+
+         [...Array(90)].map((_,i)=>`<option>Loja ${i+1}</option>`).join('');
+}
+function gv(id){const el=document.getElementById(id);return el?el.value:'';}
+
+// ── NAVIGATION ────────────────────────────────────────
+function goNav(idx,btn,screenId,title){
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  showScreen(screenId,title);
+}
+function showScreen(id,title){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.getElementById('hdrTitle').textContent=title||'CondoGestão';
+  document.getElementById('btnBack').style.display=(id==='scNotif')?'block':'none';
+  curScreen=id;
+  const fab=document.getElementById('fab');
+  fab.style.display=id==='scNotif'?'none':'flex';
+}
+function goBack(){showScreen('scDash','CondoGestão');document.querySelectorAll('.nb').forEach((b,i)=>{b.classList.remove('on');if(i===0)b.classList.add('on');});}
+function goScreen(id,navIdx){
+  showScreen(id,{scNotif:'Notificações',scDash:'CondoGestão'}[id]||id);
+  if(id==='scNotif')renderNotif();
+}
+
+// ── RENDER ALL ────────────────────────────────────────
+function renderAll(){renderDash();renderCh();renderRes();renderHosp();renderOc();renderNotif();updateBadges();}
+
+function updateBadges(){
+  const ab=(db.chamados||[]).filter(x=>x.status==='aberto').length;
+  const chb=document.getElementById('chBadge');
+  chb.textContent=ab;chb.style.display=ab>0?'flex':'none';
+  const unread=(db.notificacoes||[]).filter(x=>!x.lida).length;
+  const nc=document.getElementById('notifCount');
+  nc.textContent=unread;nc.style.display=unread>0?'flex':'none';
+}
+
+// ── DASHBOARD ─────────────────────────────────────────
+function renderDash(){
+  const d=new Date();
+  document.getElementById('dashDate').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const ch=db.chamados||[];const res=db.reservas||[];const hosp=db.hospedes||[];
+  const ab=ch.filter(x=>x.status==='aberto').length;
+  const em=ch.filter(x=>x.status==='em andamento').length;
+  const rc=res.filter(x=>x.status==='confirmada').length;
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  const ha=hosp.filter(x=>new Date(x.saida+'T12:00:00')>=hoje).length;
+  document.getElementById('dashMetrics').innerHTML=`
+    <div class="metric"><div class="metric-l">Chamados abertos</div><div class="metric-v" style="color:#E24B4A">${ab}</div></div>
+    <div class="metric"><div class="metric-l">Em andamento</div><div class="metric-v" style="color:#EF9F27">${em}</div></div>
+    <div class="metric"><div class="metric-l">Reservas confirmadas</div><div class="metric-v" style="color:var(--blue)">${rc}</div></div>
+    <div class="metric"><div class="metric-l">Hóspedes ativos</div><div class="metric-v" style="color:var(--green)">${ha}</div></div>`;
+  const rec=ch.slice().sort((a,b)=>b.ts-a.ts).slice(0,3);
+  document.getElementById('dashRec').innerHTML=rec.length?rec.map(chItem).join(''):`<div class="empty" style="padding:20px"><i class="ti ti-check"></i>Sem chamados</div>`;
+  const prox=res.slice().sort((a,b)=>new Date(a.data)-new Date(b.data)).filter(x=>new Date(x.data+'T23:59:00')>=new Date()).slice(0,2);
+  document.getElementById('dashRes').innerHTML=prox.length?prox.map(resItem).join(''):`<div class="empty" style="padding:20px"><i class="ti ti-calendar"></i>Sem reservas próximas</div>`;
+  const hativ=hosp.filter(x=>new Date(x.saida+'T12:00:00')>=hoje).slice(0,3);
+  document.getElementById('dashHosp').innerHTML=hativ.length?hativ.map(hospItem).join(''):`<div class="empty" style="padding:20px"><i class="ti ti-door-enter"></i>Sem hóspedes ativos</div>`;
+}
+
+// ── ITEM RENDERERS ────────────────────────────────────
+function sbCh(s){return s==='aberto'?'b-open':s==='em andamento'?'b-prog':'b-done';}
+function pdot(p){return p==='alta'?'ph':p==='média'?'pm':'pl';}
+const chIcons={manutenção:'ti-tool',limpeza:'ti-spray',elétrica:'ti-bolt',pintura:'ti-paint',outro:'ti-dots'};
+const chBgs={manutenção:'#B5D4F4',limpeza:'#9FE1CB',elétrica:'#FAC775',pintura:'#F4C0D1',outro:'#D3D1C7'};
+
+function chItem(c){
+  const ic=chIcons[c.tipo]||'ti-dots';
+  const bg=chBgs[c.tipo]||'#D3D1C7';
+  const fp=c.fotos&&c.fotos.length?`<span style="font-size:11px;color:var(--text3)"><i class="ti ti-photo" style="font-size:13px;vertical-align:-2px"></i> ${c.fotos.length}</span>`:'';
+  return `<div class="item" onclick="detailCh(${c.id})">
+    <div class="iico" style="background:${bg}"><i class="ti ${ic}" style="color:#333"></i></div>
+    <div class="ibody">
+      <div class="ititle"><div class="pdot ${pdot(c.prioridade)}"></div>${c.titulo}<span class="badge ${sbCh(c.status)}">${c.status}</span></div>
+      <div class="isub">${c.unidade} · ${c.tipo} · ${c.data} ${fp}</div>
+    </div></div>`;
+}
+function resItem(r){
+  const sb=r.status==='confirmada'?'b-done':r.status==='pendente'?'b-prog':'b-red';
+  return `<div class="item" onclick="detailRes(${r.id})">
+    <div class="iico" style="background:var(--blue-light)"><i class="ti ti-calendar-event" style="color:var(--blue-dark)"></i></div>
+    <div class="ibody">
+      <div class="ititle">${r.espaco}<span class="badge ${sb}">${r.status}</span></div>
+      <div class="isub">${r.morador} · ${fmtDateInput(r.data)} · ${r.horI}–${r.horF}</div>
+      <div class="idesc">${r.unidade}${r.obs?' · '+r.obs:''}</div>
+    </div></div>`;
+}
+function hospItem(h){
+  const ini=h.hospede.split(' ').map(w=>w[0]||'').join('').substring(0,2).toUpperCase();
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  const ativo=new Date(h.saida+'T12:00:00')>=hoje;
+  return `<div class="item" onclick="detailHosp(${h.id})">
+    <div class="avatar">${ini}</div>
+    <div class="ibody">
+      <div class="ititle">${h.hospede}<span class="badge ${ativo?'b-done':'b-red'}">${ativo?'ativo':'encerrado'}</span></div>
+      <div class="isub">${h.unidade} · Entrada ${fmtDateInput(h.entrada)} · Saída ${fmtDateInput(h.saida)}</div>
+      ${h.veiculo?`<div class="idesc"><i class="ti ti-car" style="font-size:13px;vertical-align:-2px"></i> ${h.veiculo}</div>`:''}
+    </div></div>`;
+}
+const ocIcons={reclamação:'ti-mood-sad',elogio:'ti-mood-happy',sugestão:'ti-bulb',segurança:'ti-shield'};
+const ocBgs={reclamação:'var(--red-light)',elogio:'var(--green-light)',sugestão:'var(--amber-light)',segurança:'var(--purple-light)'};
+const ocCols={reclamação:'var(--red)',elogio:'var(--green)',sugestão:'var(--amber)',segurança:'var(--purple)'};
+function ocItem(o){
+  return `<div class="item" onclick="detailOc(${o.id})">
+    <div class="iico" style="background:${ocBgs[o.tipo]||'var(--gray-light)'}"><i class="ti ${ocIcons[o.tipo]||'ti-message'}" style="color:${ocCols[o.tipo]||'var(--gray)'}"></i></div>
+    <div class="ibody">
+      <div class="ititle">${o.tipo.charAt(0).toUpperCase()+o.tipo.slice(1)}<span class="badge b-open">${o.status}</span></div>
+      <div class="isub">${o.unidade} · ${o.data}</div>
+      <div class="idesc">${o.desc}</div>
+    </div></div>`;
+}
+
+// ── LIST RENDERS ──────────────────────────────────────
+function renderCh(){
+  const q=(document.getElementById('srchCh')||{}).value||'';
+  const f=filters.ch;
+  let list=(db.chamados||[]).slice().sort((a,b)=>b.ts-a.ts);
+  if(f!=='todos'){
+    if(['aberto','em andamento','concluído'].includes(f))list=list.filter(x=>x.status===f);
+    else list=list.filter(x=>x.tipo===f);
+  }
+  if(q)list=list.filter(x=>x.titulo.toLowerCase().includes(q.toLowerCase())||x.unidade.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('listCh').innerHTML=list.length?list.map(chItem).join(''):`<div class="empty"><i class="ti ti-check"></i>Nenhum chamado encontrado</div>`;
+}
+function renderRes(){
+  const f=filters.res;
+  let list=(db.reservas||[]).slice().sort((a,b)=>new Date(a.data)-new Date(b.data));
+  if(f!=='todos')list=list.filter(x=>x.status===f);
+  document.getElementById('listRes').innerHTML=list.length?list.map(resItem).join(''):`<div class="empty"><i class="ti ti-calendar"></i>Nenhuma reserva</div>`;
+}
+function renderHosp(){
+  const q=(document.getElementById('srchHosp')||{}).value||'';
+  let list=(db.hospedes||[]).slice().sort((a,b)=>b.ts-a.ts);
+  if(q)list=list.filter(x=>x.hospede.toLowerCase().includes(q.toLowerCase())||x.unidade.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('listHosp').innerHTML=list.length?list.map(hospItem).join(''):`<div class="empty"><i class="ti ti-door-enter"></i>Nenhum hóspede registrado</div>`;
+}
+function renderOc(){
+  const f=filters.oc;
+  let list=(db.ocorrencias||[]).slice().sort((a,b)=>b.ts-a.ts);
+  if(f!=='todos')list=list.filter(x=>x.tipo===f);
+  document.getElementById('listOc').innerHTML=list.length?list.map(ocItem).join(''):`<div class="empty"><i class="ti ti-message-report"></i>Nenhuma ocorrência</div>`;
+}
+function renderNotif(){
+  const list=(db.notificacoes||[]).slice().sort((a,b)=>b.ts-a.ts);
+  const icMap={chamado:'ti-tool',reserva:'ti-calendar-event',ocorrencia:'ti-message-report'};
+  document.getElementById('listNotif').innerHTML=list.length?list.map(n=>`
+    <div class="notif-item ${n.lida?'notif-read':'notif-unread'}" onclick="readNotif(${n.id})">
+      <div class="iico" style="background:var(--blue-light);width:36px;height:36px"><i class="ti ${icMap[n.tipo]||'ti-bell'}" style="color:var(--blue-dark);font-size:16px"></i></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:${n.lida?400:600}">${n.titulo}</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:2px">${n.corpo}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">${fmtDate(new Date(n.ts))}</div>
+      </div>
+    </div>`).join(''):`<div class="empty"><i class="ti ti-bell"></i>Sem notificações</div>`;
+  updateBadges();
+}
+function readNotif(id){
+  const n=(db.notificacoes||[]).find(x=>x.id===id);if(n)n.lida=true;
+  save();renderNotif();
+}
+function markAllRead(){
+  (db.notificacoes||[]).forEach(n=>n.lida=true);
+  save();renderNotif();
+}
+
+// ── FILTER / CHIPS ────────────────────────────────────
+function setChip(el,key,val){
+  el.closest('.chips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  filters[key]=val;
+  if(key==='ch')renderCh();
+  else if(key==='res')renderRes();
+  else if(key==='oc')renderOc();
+}
+
+// ── MODAL NOVO ────────────────────────────────────────
+function openModal(){document.getElementById('mNew').classList.add('on');setTab(document.querySelector('#mTabs .tab.on'),curTab);}
+function closeMNew(e){if(e.target===document.getElementById('mNew'))document.getElementById('mNew').classList.remove('on');}
+function closeMDetail(e){if(e.target===document.getElementById('mDetail'))document.getElementById('mDetail').classList.remove('on');}
+
+function setTab(el,tab){
+  document.querySelectorAll('#mTabs .tab').forEach(t=>t.classList.remove('on'));
+  if(el)el.classList.add('on');
+  else{const t=document.querySelector(`#mTabs .tab`);if(t)t.classList.add('on');}
+  curTab=tab;pendingPhotos=[];
+  const f=document.getElementById('mForm');
+  const u=unitOptions();
+  if(tab==='chamado'){
+    f.innerHTML=`
+      <div class="fgroup"><label class="flabel">Unidade</label><select id="fU">${u}</select></div>
+      <div class="fgroup"><label class="flabel">Tipo</label>
+        <select id="fT"><option>manutenção</option><option>limpeza</option><option>elétrica</option><option>pintura</option><option>hidráulica</option><option>outro</option></select></div>
+      <div class="fgroup"><label class="flabel">Título do chamado</label><input type="text" id="fTi" placeholder="Ex: Vazamento na pia"></div>
+      <div class="fgroup"><label class="flabel">Descrição detalhada</label><textarea id="fDe" placeholder="Descreva o problema..."></textarea></div>
+      <div class="fgroup"><label class="flabel">Prioridade</label>
+        <select id="fPr"><option>alta</option><option>média</option><option>baixa</option></select></div>
+      <div class="fgroup">
+        <label class="flabel"><i class="ti ti-photo" style="vertical-align:-2px;margin-right:4px"></i>Fotos (opcional)</label>
+        <div class="photo-grid" id="photoGrid"><button class="add-photo" onclick="addPhoto()" type="button"><i class="ti ti-camera"></i>Adicionar foto</button></div>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(event)" multiple>
+      </div>
+      <button class="btn btn-p" onclick="saveCh()">Registrar chamado</button>
+      <button class="btn btn-s" onclick="document.getElementById('mNew').classList.remove('on')">Cancelar</button>`;
+  } else if(tab==='reserva'){
+    f.innerHTML=`
+      <div class="fgroup"><label class="flabel">Unidade</label><select id="fU">${u}</select></div>
+      <div class="fgroup"><label class="flabel">Nome do morador</label><input type="text" id="fMo" placeholder="Nome completo"></div>
+      <div class="fgroup"><label class="flabel">Espaço</label>
+        <select id="fEs"><option>Salão de festas</option><option>Churrasqueira</option><option>Piscina</option><option>Quadra</option><option>Sala de jogos</option><option>Espaço gourmet</option></select></div>
+      <div class="fgroup"><label class="flabel">Data</label><input type="date" id="fDa"></div>
+      <div class="frow">
+        <div class="fgroup"><label class="flabel">Início</label><input type="time" id="fHI"></div>
+        <div class="fgroup"><label class="flabel">Fim</label><input type="time" id="fHF"></div>
+      </div>
+      <div class="fgroup"><label class="flabel">Observações</label><textarea id="fOb" placeholder="Observações..."></textarea></div>
+      <button class="btn btn-p" onclick="saveRes()">Confirmar reserva</button>
+      <button class="btn btn-s" onclick="document.getElementById('mNew').classList.remove('on')">Cancelar</button>`;
+  } else if(tab==='hospede'){
+    f.innerHTML=`
+      <div class="fgroup"><label class="flabel">Unidade anfitriã</label><select id="fU">${u}</select></div>
+      <div class="fgroup"><label class="flabel">Nome do morador/responsável</label><input type="text" id="fMo" placeholder="Responsável pela unidade"></div>
+      <div class="fgroup"><label class="flabel">Nome completo do hóspede</label><input type="text" id="fHo" placeholder="Nome do hóspede"></div>
+      <div class="fgroup"><label class="flabel">CPF do hóspede</label><input type="text" id="fCp" placeholder="000.000.000-00"></div>
+      <div class="frow">
+        <div class="fgroup"><label class="flabel">Data de entrada</label><input type="date" id="fEn"></div>
+        <div class="fgroup"><label class="flabel">Data de saída</label><input type="date" id="fSa"></div>
+      </div>
+      <div class="fgroup"><label class="flabel">Placa do veículo (opcional)</label><input type="text" id="fVe" placeholder="AAA-0000"></div>
+      <button class="btn btn-p" onclick="saveHosp()">Registrar hóspede</button>
+      <button class="btn btn-s" onclick="document.getElementById('mNew').classList.remove('on')">Cancelar</button>`;
+  } else {
+    f.innerHTML=`
+      <div class="fgroup"><label class="flabel">Unidade</label><select id="fU">${u}</select></div>
+      <div class="fgroup"><label class="flabel">Tipo</label>
+        <select id="fTO"><option>reclamação</option><option>elogio</option><option>sugestão</option><option>segurança</option></select></div>
+      <div class="fgroup"><label class="flabel">Descrição</label><textarea id="fDO" placeholder="Descreva a ocorrência..."></textarea></div>
+      <button class="btn btn-p" onclick="saveOc()">Registrar ocorrência</button>
+      <button class="btn btn-s" onclick="document.getElementById('mNew').classList.remove('on')">Cancelar</button>`;
+  }
+}
+
+// ── PHOTO HANDLING ────────────────────────────────────
+function addPhoto(){document.getElementById('photoInput').click();}
+function onPhoto(e){
+  const files=Array.from(e.target.files);
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      pendingPhotos.push(ev.target.result);
+      refreshPhotoGrid();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value='';
+}
+function refreshPhotoGrid(){
+  const grid=document.getElementById('photoGrid');
+  if(!grid)return;
+  grid.innerHTML=pendingPhotos.map((src,i)=>`
+    <div class="photo-thumb">
+      <img src="${src}" alt="Foto ${i+1}">
+      <button class="del-photo" onclick="delPhoto(${i})" type="button"><i class="ti ti-x" style="font-size:12px"></i></button>
+    </div>`).join('')+`<button class="add-photo" onclick="addPhoto()" type="button"><i class="ti ti-camera"></i>Adicionar</button>`;
+}
+function delPhoto(i){pendingPhotos.splice(i,1);refreshPhotoGrid();}
+
+// ── SAVE RECORDS ──────────────────────────────────────
+function pushNotif(titulo,corpo,tipo){
+  if(!db.notificacoes)db.notificacoes=[];
+  db.notificacoes.unshift({id:nextId(db.notificacoes),titulo,corpo,ts:Date.now(),lida:false,tipo});
+  updateBadges();
+  // Browser notification if permitted
+  if(Notification.permission==='granted'){
+    try{new Notification(titulo,{body:corpo,icon:'icon-192.png'});}catch(e){}
+  }
+}
+
+function saveCh(){
+  const ti=gv('fTi').trim();
+  if(!ti){toast('Informe o título do chamado');return;}
+  const item={id:nextId(db.chamados),tipo:gv('fT'),unidade:gv('fU'),titulo:ti,desc:gv('fDe'),prioridade:gv('fPr'),status:'aberto',data:nowStr(),ts:Date.now(),fotos:[...pendingPhotos]};
+  db.chamados.push(item);
+  pushNotif('Novo chamado',`${item.unidade}: ${ti}`,'chamado');
+  save();pendingPhotos=[];
+  document.getElementById('mNew').classList.remove('on');
+  renderCh();renderDash();updateBadges();
+  toast('Chamado registrado!');
+  scheduleLocalNotif('Chamado aberto',`${item.unidade} — ${ti}`,30);
+}
+function saveRes(){
+  const mo=gv('fMo').trim();const da=gv('fDa');
+  if(!mo||!da){toast('Preencha morador e data');return;}
+  const item={id:nextId(db.reservas),unidade:gv('fU'),morador:mo,espaco:gv('fEs'),data:da,horI:gv('fHI')||'--:--',horF:gv('fHF')||'--:--',status:'pendente',obs:gv('fOb'),ts:Date.now()};
+  db.reservas.push(item);
+  pushNotif('Nova reserva',`${item.espaco} — ${mo} — ${fmtDateInput(da)}`,'reserva');
+  save();document.getElementById('mNew').classList.remove('on');
+  renderRes();renderDash();toast('Reserva registrada!');
+}
+function saveHosp(){
+  const ho=gv('fHo').trim();const en=gv('fEn');const sa=gv('fSa');
+  if(!ho||!en||!sa){toast('Preencha hóspede, entrada e saída');return;}
+  const item={id:nextId(db.hospedes),unidade:gv('fU'),morador:gv('fMo'),hospede:ho,cpf:gv('fCp'),entrada:en,saida:sa,veiculo:gv('fVe'),ts:Date.now()};
+  db.hospedes.push(item);
+  pushNotif('Hóspede registrado',`${ho} — ${item.unidade} até ${fmtDateInput(sa)}`,'chamado');
+  save();document.getElementById('mNew').classList.remove('on');
+  renderHosp();renderDash();toast('Hóspede registrado!');
+}
+function saveOc(){
+  const de=gv('fDO').trim();
+  if(!de){toast('Descreva a ocorrência');return;}
+  const item={id:nextId(db.ocorrencias),unidade:gv('fU'),tipo:gv('fTO'),desc:de,status:'aberto',data:nowStr(),ts:Date.now()};
+  db.ocorrencias.push(item);
+  pushNotif('Nova ocorrência',`${item.unidade}: ${item.tipo}`,'ocorrencia');
+  save();document.getElementById('mNew').classList.remove('on');
+  renderOc();renderDash();toast('Ocorrência registrada!');
+}
+
+// ── DETAIL VIEWS ──────────────────────────────────────
+function openDetail(html){
+  document.getElementById('mDetailBox').innerHTML='<div class="mhandle"></div>'+html;
+  document.getElementById('mDetail').classList.add('on');
+}
+function detailCh(id){
+  const c=(db.chamados||[]).find(x=>x.id===id);if(!c)return;
+  const fotos=c.fotos&&c.fotos.length?`<div style="margin:12px 0 6px;font-size:13px;color:var(--text2);font-weight:500">Fotos (${c.fotos.length})</div>
+    <div class="photo-grid">${c.fotos.map((src,i)=>`<div class="photo-thumb"><img src="${src}" alt="Foto ${i+1}" onclick="viewPhoto('${src}')"></div>`).join('')}</div>`:'';
+  openDetail(`
+    <div style="font-size:18px;font-weight:700;margin-bottom:6px">${c.titulo}</div>
+    <div style="margin-bottom:14px"><span class="badge ${sbCh(c.status)}">${c.status}</span> <span class="badge b-open">${c.prioridade}</span></div>
+    <div class="drow"><span class="dk">Unidade</span><span class="dv">${c.unidade}</span></div>
+    <div class="drow"><span class="dk">Tipo</span><span class="dv">${c.tipo}</span></div>
+    <div class="drow"><span class="dk">Data</span><span class="dv">${c.data}</span></div>
+    <div style="margin:12px 0 6px;font-size:13px;color:var(--text2);font-weight:500">Descrição</div>
+    <div style="font-size:15px;margin-bottom:12px">${c.desc||'—'}</div>
+    ${fotos}
+    <div style="margin-top:14px">
+      <label class="flabel">Atualizar status</label>
+      <select id="upSt" style="margin-bottom:12px">
+        <option ${c.status==='aberto'?'selected':''}>aberto</option>
+        <option ${c.status==='em andamento'?'selected':''}>em andamento</option>
+        <option ${c.status==='concluído'?'selected':''}>concluído</option>
+      </select>
+      <button class="btn btn-p" onclick="updCh(${id})">Salvar atualização</button>
+    </div>`);
+}
+function updCh(id){
+  const c=(db.chamados||[]).find(x=>x.id===id);if(!c)return;
+  c.status=gv('upSt');save();renderCh();renderDash();updateBadges();
+  document.getElementById('mDetail').classList.remove('on');
+  toast('Status atualizado!');
+  if(c.status==='concluído')pushNotif('Chamado concluído',`${c.unidade}: ${c.titulo}`,'chamado');
+}
+function viewPhoto(src){
+  const w=window.open();w.document.write(`<img src="${src}" style="max-width:100%;height:auto">`);
+}
+function detailRes(id){
+  const r=(db.reservas||[]).find(x=>x.id===id);if(!r)return;
+  const sb=r.status==='confirmada'?'b-done':r.status==='pendente'?'b-prog':'b-red';
+  openDetail(`
+    <div style="font-size:18px;font-weight:700;margin-bottom:6px">${r.espaco}</div>
+    <div style="margin-bottom:14px"><span class="badge ${sb}">${r.status}</span></div>
+    <div class="drow"><span class="dk">Unidade</span><span class="dv">${r.unidade}</span></div>
+    <div class="drow"><span class="dk">Morador</span><span class="dv">${r.morador}</span></div>
+    <div class="drow"><span class="dk">Data</span><span class="dv">${fmtDateInput(r.data)}</span></div>
+    <div class="drow"><span class="dk">Horário</span><span class="dv">${r.horI} – ${r.horF}</span></div>
+    <div class="drow"><span class="dk">Obs.</span><span class="dv">${r.obs||'—'}</span></div>
+    <div style="margin-top:14px">
+      <label class="flabel">Atualizar status</label>
+      <select id="upRe" style="margin-bottom:12px">
+        <option ${r.status==='pendente'?'selected':''}>pendente</option>
+        <option ${r.status==='confirmada'?'selected':''}>confirmada</option>
+        <option ${r.status==='cancelada'?'selected':''}>cancelada</option>
+      </select>
+      <button class="btn btn-p" onclick="updRes(${id})">Salvar</button>
+    </div>`);
+}
+function updRes(id){
+  const r=(db.reservas||[]).find(x=>x.id===id);if(!r)return;
+  r.status=gv('upRe');save();renderRes();renderDash();
+  document.getElementById('mDetail').classList.remove('on');toast('Reserva atualizada!');
+}
+function detailHosp(id){
+  const h=(db.hospedes||[]).find(x=>x.id===id);if(!h)return;
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  const ativo=new Date(h.saida+'T12:00:00')>=hoje;
+  openDetail(`
+    <div style="font-size:18px;font-weight:700;margin-bottom:6px">${h.hospede}</div>
+    <div style="margin-bottom:14px"><span class="badge ${ativo?'b-done':'b-red'}">${ativo?'ativo':'encerrado'}</span></div>
+    <div class="drow"><span class="dk">Unidade</span><span class="dv">${h.unidade}</span></div>
+    <div class="drow"><span class="dk">Morador</span><span class="dv">${h.morador||'—'}</span></div>
+    <div class="drow"><span class="dk">CPF</span><span class="dv">${h.cpf||'—'}</span></div>
+    <div class="drow"><span class="dk">Entrada</span><span class="dv">${fmtDateInput(h.entrada)}</span></div>
+    <div class="drow"><span class="dk">Saída prevista</span><span class="dv">${fmtDateInput(h.saida)}</span></div>
+    <div class="drow"><span class="dk">Veículo</span><span class="dv">${h.veiculo||'—'}</span></div>
+    <button class="btn btn-s" style="margin-top:16px" onclick="document.getElementById('mDetail').classList.remove('on')">Fechar</button>`);
+}
+function detailOc(id){
+  const o=(db.ocorrencias||[]).find(x=>x.id===id);if(!o)return;
+  openDetail(`
+    <div style="font-size:18px;font-weight:700;margin-bottom:6px">${o.tipo.charAt(0).toUpperCase()+o.tipo.slice(1)}</div>
+    <div style="margin-bottom:14px"><span class="badge b-open">${o.status}</span></div>
+    <div class="drow"><span class="dk">Unidade</span><span class="dv">${o.unidade}</span></div>
+    <div class="drow"><span class="dk">Data</span><span class="dv">${o.data}</span></div>
+    <div style="margin:12px 0 6px;font-size:13px;color:var(--text2);font-weight:500">Descrição</div>
+    <div style="font-size:15px;margin-bottom:14px">${o.desc}</div>
+    <label class="flabel">Atualizar status</label>
+    <select id="upOc" style="margin-bottom:12px">
+      <option ${o.status==='aberto'?'selected':''}>aberto</option>
+      <option ${o.status==='em análise'?'selected':''}>em análise</option>
+      <option ${o.status==='registrado'?'selected':''}>registrado</option>
+      <option ${o.status==='encerrado'?'selected':''}>encerrado</option>
+    </select>
+    <button class="btn btn-p" onclick="updOc(${id})">Salvar</button>`);
+}
+function updOc(id){
+  const o=(db.ocorrencias||[]).find(x=>x.id===id);if(!o)return;
+  o.status=gv('upOc');save();renderOc();
+  document.getElementById('mDetail').classList.remove('on');toast('Ocorrência atualizada!');
+}
+
+// ── NOTIFICATIONS ─────────────────────────────────────
+async function requestNotifPermission(){
+  if(!('Notification' in window))return;
+  if(Notification.permission==='default'){
+    const p=await Notification.requestPermission();
+    if(p==='granted')toast('Notificações ativadas!');
+  }
+}
+function scheduleLocalNotif(title,body,delaySec){
+  if(Notification.permission!=='granted')return;
+  setTimeout(()=>{
+    try{new Notification(title,{body,icon:'icon-192.png'});}catch(e){}
+  },delaySec*1000);
+}
+
+// ── TOAST ─────────────────────────────────────────────
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.style.display='none',2500);
+}
+
+// ── PWA INSTALL ───────────────────────────────────────
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredInstall=e;
+  const b=document.getElementById('installBanner');
+  b.style.display='flex';
+  document.getElementById('installBtn').onclick=async()=>{
+    b.style.display='none';
+    deferredInstall.prompt();
+    const r=await deferredInstall.userChoice;
+    if(r.outcome==='accepted')toast('App instalado!');
+    deferredInstall=null;
+  };
+});
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('installBanner').style.display='none';
+  toast('App instalado com sucesso!');
+});
+
+// ── SERVICE WORKER ────────────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').then(reg=>{
+      console.log('SW registered',reg.scope);
+    }).catch(e=>console.log('SW error',e));
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────
+load();
+requestNotifPermission();
+// Check saídas do dia
+setTimeout(()=>{
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  const amanha=new Date(hoje.getTime()+86400000);
+  (db.hospedes||[]).forEach(h=>{
+    const s=new Date(h.saida+'T12:00:00');
+    if(s>=hoje&&s<amanha)pushNotif('Saída hoje',`${h.hospede} — ${h.unidade}`,'chamado');
+  });
+  updateBadges();
+},1000);
+</script>
+</body>
+</html>
+
+{
+  "name": "CondoGestão",
+  "short_name": "Condo",
+  "description": "Sistema de gestão condominial",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#185FA5",
+  "orientation": "portrait",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
+
+const CACHE = 'condo-v1';
+const ASSETS = ['./index.html', './manifest.json'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+  ));
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request).catch(() =>
+      caches.match('./index.html')
+    ))
+  );
+});
+
+self.addEventListener('push', e => {
+  const data = e.data ? e.data.json() : {title:'CondoGestão', body:'Nova notificação'};
+  e.waitUntil(self.registration.showNotification(data.title, {
+    body: data.body,
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    vibrate: [200, 100, 200],
+    data: data
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.openWindow('./index.html'));
+});
